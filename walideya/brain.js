@@ -70,9 +70,10 @@ const CHART = `
 
 If the user gives figures in the text and a chart helps, add a fenced block with the figures themselves, valid JSON in one line:
 \`\`\`auswertung
-{"titel":"...","art":"balken","einheit":"€","daten":{"x":["A","B"],"werte":[12,30]}}
+{"titel":"...","art":"linie","einheit":"€","daten":{"x":["2024","2025"],"reihen":[{"name":"Umsatz","werte":[12,30]},{"name":"Kosten","werte":[10,25]}]}}
 \`\`\`
-art is "balken" or "linie"; for several lines use "reihen":[{"name":"...","werte":[...]}] inside daten. Use markdown tables for small comparisons.`;
+art is "balken" or "linie" (over time). The chart must hold every series its title names. Use markdown tables for small comparisons.
+When you analyse a business: figures show what happened, not why. Never present a cause that the figures do not prove as a fact; call it an assumption and name the one or two figures that would settle it. Say what each recommendation would change in money or percent, calculated with {{= ...}}.`;
 // pages the user linked to
 const page = async u => { try { const c = new AbortController(), z = setTimeout(() => c.abort(), 15000), gh = /^https:\/\/raw\.githubusercontent\.com\//.test(u), r = await fetch(gh ? u : 'https://r.jina.ai/' + u, { signal: c.signal }); clearTimeout(z); if (!r.ok) return null; const t = (await r.text()).trim(); return t.length > 80 ? { u, t } : null; } catch { return null; } };
 export const links = t => [...new Set(t.match(/https?:\/\/[^\s<>"')\]]+/g) || [])].map(u => u.replace(/[.,;:!?]+$/, '')).slice(0, 2);
