@@ -23,7 +23,7 @@ void main(){vec2 u=vec2(v.x,1.-v.y);vec3 c;
     else if(kind==3){vec3 a=AA(u),b=BB(u);c=mix(a,b,smoothstep(.35,.65,p))+vec3(1.,.93,.82)*pow(sp,3.)*1.1;}
     else if(kind==4){float m=n2(u*vec2(3.*asp,3.)+7.)*.6+u.y*.4;float k=smoothstep(m-.12,m+.02,e*1.2-.08);c=mix(AA(u),BB(u),k)+vec3(1.,.55,.25)*k*(1.-k)*2.2;}
     else{float s=floor(u.y*14.+t*9.);float j=(h(vec2(s,floor(t*24.)))-.5)*.22*sp;vec2 q=vec2(u.x+j,u.y);vec3 x=p<.5?AA(q):BB(q),y=p<.5?AA(q+vec2(.012*sp,0.)):BB(q+vec2(.012*sp,0.));c=vec3(y.r,x.g,x.b);}}
-  if(cam>.5){vec2 g=u-.5;c*=1.-smoothstep(.35,1.1,dot(g,g)*1.6)*.28;c+=(h(u*911.+fract(t)*vec2(17.,31.))-.5)*.012;o=vec4(clamp(c,0.,1.),1.);return;}
+  if(cam>.5){if(p>=1.){vec2 e=vec2(1.)/vec2(textureSize(B,0))*.8;vec3 n=BB(u+vec2(0.,e.y)),s2=BB(u-vec2(0.,e.y)),w2=BB(u-vec2(e.x,0.)),ea=BB(u+vec2(e.x,0.)),mn=min(c,min(min(n,s2),min(w2,ea))),mx=max(c,max(max(n,s2),max(w2,ea)));vec3 am=sqrt(clamp(min(mn,1.-mx)/max(mx,1e-3),0.,1.));vec3 k=-am*.16;c=clamp((c+(n+s2+w2+ea)*k)/(1.+4.*k),mn-.02,mx+.02);}vec2 g=u-.5;c*=1.-smoothstep(.35,1.1,dot(g,g)*1.6)*.28;c+=(h(u*911.+fract(t)*vec2(17.,31.))-.5)*.012;o=vec4(clamp(c,0.,1.),1.);return;}
   // impact on numbers and cuts
   c*=1.+hit*.35;
   float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.10);c=mix(c,c*c*(3.-2.*c),.42);c+=mix(vec3(-.004,.006,.020),vec3(.026,.008,-.016),smoothstep(.12,.85,l));
