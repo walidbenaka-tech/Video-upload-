@@ -3,6 +3,7 @@ Videostudio als Web-App: Skript, Recherche, Bilder, Stimme, Schnitt. Alles rechn
 - `app.js` Oberfläche, Geschichte zu Szenen, Export, Verbindungen
 - `script.js` liest Skripte (Überschriften, Dialoge, Regie, Tabellen, Zeiten)
 - `engine.js` 3D-Bühne: Orte, Figuren, Bewegungen, Kamera, Effekte
+- `film.js` erzeugte Filmszenen (LTX über Hugging Face Spaces, Tageskontingent je Nutzer)
 - `research.js` Verständnis und Recherche (Wikipedia, Wikimedia Commons, NASA)
 - `concepts.js` Bildsprache für Sätze ohne Namen (Fußball, Meer, Weltall, Geld …)
 - `reel.js` Schnitt und Effekte für echte Bilder (WebGL2)
