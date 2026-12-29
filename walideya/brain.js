@@ -23,7 +23,7 @@ Rules for the JSON:
 - look: one English sentence for the visual style of the whole film, if the user wants something other than realistic cinema (for example hand-drawn animation, claymation, black and white 1920s film). Otherwise empty. Never the name of a living artist, a studio or a protected character.
 - weiter: true only if the scene goes on in the same place without a cut; it then starts from the last picture of the scene before. At most twice in a row.
 - Number of scenes: 2 unless the user names a length or number or a story needs more. One scene lasts at most 5 seconds. At most 12. Change the shot size from scene to scene and build up: calm, event, peak.
-- text: what a narrator says in this scene, in the user's language, at most 14 words. Only fill it and set erzaehler to true if the user wants a narrator, a story told, or sends a script. Then: first sentence at most 10 words and full of curiosity, one question stays open until the end. Only true facts. sprache: two-letter code of the narration.
+- text: what a narrator says in this scene, in the user's language, a complete, well-formed sentence of 8 to 14 words with one new fact or turn. Only fill it and set erzaehler to true if the user wants a narrator, a story told, or sends a script. Then: first sentence at most 10 words and full of curiosity, one question stays open until the end. Only true facts. sprache: two-letter code of the narration.
 - untertitel: false only if the user wants no subtitles. format: "9:16", "16:9" or "1:1".
 - stimme: "m1" to "m5" for men, "f1" to "f5" for women; empty if the user has no wish.
 - neu: numbers of scenes the user wants filmed again although their description stays the same, for example [2].
