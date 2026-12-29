@@ -135,4 +135,4 @@ export async function render(p) {
   const id = uid(); await store('a', 'put', b, id); if (P.mp4 && P.mp4 !== one?.id) await store('a', 'delete', P.mp4).catch(() => { }); P.mp4 = id; P.dauer = Math.round(total()); await save(); return b;
 }
 export const credits = p => { const m = new Map(); p.scenes.forEach((s, i) => (s.art === 'real' && s.medien || []).forEach(x => { if (!x.eigen && !m.has(x.key)) m.set(x.key, x); })); return [...m.values()]; };
-export async function tidy(chats) { try { const all = await store('p', 'getAll'), used = new Set(all.flatMap(f => [f.mp4, ...[...f.scenes, ...(f.offen || [])].flatMap(s => [s.stimme, ...(s.medien || []).map(m => m.id)])])); for (const k of await store('a', 'getAllKeys')) if (!used.has(k)) await store('a', 'delete', k); } catch { } }
+export async function tidy(more) { try { const all = await store('p', 'getAll'), used = new Set([...more, ...all.flatMap(f => [f.mp4, ...[...(f.scenes || []), ...(f.offen || [])].flatMap(s => [s.stimme, ...(s.medien || []).map(m => m.id)])])]); for (const k of await store('a', 'getAllKeys')) if (!used.has(k)) await store('a', 'delete', k); } catch { } }
