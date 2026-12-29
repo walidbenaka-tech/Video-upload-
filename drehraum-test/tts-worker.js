@@ -1,0 +1,14 @@
+// Free voice on the device: phonemes by piper (loaded from jsDelivr), speech by onnxruntime with a Piper voice.
+import * as ort from './ort/ort.wasm.min.mjs';
+import { createPiperPhonemize } from './piper-glue.js';
+const HF = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/', PW = 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize';
+ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = new URL('./ort/', self.location.href).href;
+let cur = null, S = null, cfg = null, parts = null;
+async function get(u, on) { const c = await caches.open('stimme-1').catch(() => null); let r = await c?.match(u); if (!r) { r = await fetch(u); if (!r.ok) throw Error('load ' + r.status); const n = +r.headers.get('content-length') || 0, rd = r.body.getReader(), a = []; let k = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; a.push(value); k += value.length; on?.(k, n); } const b = new Blob(a); if (n && b.size < n && !r.headers.get('content-encoding')) throw Error('load short'); await c?.put(u, new Response(b)).catch(() => { }); return b; } return r.blob(); }
+async function ids(text) { if (!parts) parts = Promise.all([get(PW + '.wasm'), get(PW + '.data')]).then(b => b.map((x, i) => URL.createObjectURL(new Blob([x], { type: i ? 'application/octet-stream' : 'application/wasm' })))); const [w, d] = await parts; return new Promise((ok, no) => { createPiperPhonemize({ print: x => { try { ok(JSON.parse(x).phoneme_ids); } catch (e) { no(e); } }, printErr: x => no(Error(x)), locateFile: u => u.endsWith('.wasm') ? w : u.endsWith('.data') ? d : u }).then(m => m.callMain(['-l', cfg.espeak.voice, '--input', JSON.stringify([{ text }]), '--espeak_data', '/espeak-ng-data'])).catch(no); }); }
+self.onmessage = async ({ data: m }) => { try {
+  if (cur !== m.voice.path) { const on = (a, b) => self.postMessage({ id: m.id, load: b ? a / b : 0 }); cfg = JSON.parse(await (await get(HF + m.voice.path + '.onnx.json')).text()); const b = await get(HF + m.voice.path + '.onnx', on); S = await ort.InferenceSession.create(await b.arrayBuffer(), { executionProviders: ['wasm'] }); cur = m.voice.path; }
+  if (!m.text) return self.postMessage({ id: m.id, ready: true });
+  const p = await ids(m.text), n = cfg.inference, f = { input: new ort.Tensor('int64', BigInt64Array.from(p.map(BigInt)), [1, p.length]), input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(p.length)]), [1]), scales: new ort.Tensor('float32', Float32Array.from([m.voice.noise ?? n.noise_scale, (n.length_scale || 1) * (m.speed || 1), n.noise_w]), [3]) }; if (cfg.num_speakers > 1) f.sid = new ort.Tensor('int64', BigInt64Array.from([BigInt(m.voice.sid ?? 0)]), [1]);
+  const o = await S.run(f), d = Float32Array.from(o.output.data); self.postMessage({ id: m.id, pcm: d, rate: cfg.audio.sample_rate }, [d.buffer]);
+} catch (e) { self.postMessage({ id: m.id, error: String(e?.message || e) }); } };
